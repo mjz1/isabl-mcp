@@ -35,12 +35,22 @@ def _resolve_token(api_url: str, explicit_token: str) -> str:
 
     isabl_settings = _load_isabl_settings()
 
+    # Per-instance layout: {"<api_url>": {"api_token": "..."}}.
     # Try exact match first, then try with/without trailing slash
     for url_variant in [api_url, api_url.rstrip("/") + "/", api_url.rstrip("/")]:
         entry = isabl_settings.get(url_variant)
         if isinstance(entry, dict) and entry.get("api_token"):
             logger.info("Using API token from %s for %s", ISABL_SETTINGS_PATH, url_variant)
             return entry["api_token"]
+
+    # Pre-2025 layout: {"api_token": "..."}, with no URL to key off. isabl_cli wrote
+    # this from 2018 until papaemmelab/isabl_cli#82 (2025-12-19) nested settings per
+    # API URL, so any login older than that lands here. The token belongs to whichever
+    # instance api_url points at.
+    flat_token = isabl_settings.get("api_token")
+    if isinstance(flat_token, str) and flat_token:
+        logger.info("Using top-level API token from %s", ISABL_SETTINGS_PATH)
+        return flat_token
 
     return ""
 
@@ -134,6 +144,18 @@ class Settings(BaseSettings):
             object.__setattr__(self, "api_url", url)
         if token and not self.api_token:
             object.__setattr__(self, "api_token", token)
+
+        if not self.api_token:
+            # Without a token every request goes out unauthenticated and the
+            # user just sees a bare 401 from the first tool call.
+            logger.warning(
+                "No API token resolved for %s — requests will be unauthenticated. "
+                "Set ISABL_API_TOKEN, or add a token to %s as either "
+                '{"api_token": "..."} or {"%s": {"api_token": "..."}}.',
+                self.api_url,
+                ISABL_SETTINGS_PATH,
+                self.api_url,
+            )
 
     @property
     def isabl_api_url(self) -> str:

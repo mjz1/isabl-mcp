@@ -80,6 +80,49 @@ class TestTokenResolution:
 
         assert result == ""
 
+    def test_flat_settings_file(self, tmp_path):
+        """Single-instance settings.json has api_token at the top level, no URL key."""
+        settings_file = tmp_path / "settings.json"
+        settings_file.write_text(json.dumps({"api_token": "flat-token"}))
+
+        with patch("isabl_mcp.config.ISABL_SETTINGS_PATH", settings_file):
+            result = _resolve_token("https://isabl.example.org/api/v1/", "")
+
+        assert result == "flat-token"
+
+    def test_explicit_token_beats_flat_settings_file(self, tmp_path):
+        """Env var token still wins over a top-level api_token."""
+        settings_file = tmp_path / "settings.json"
+        settings_file.write_text(json.dumps({"api_token": "flat-token"}))
+
+        with patch("isabl_mcp.config.ISABL_SETTINGS_PATH", settings_file):
+            result = _resolve_token("https://isabl.example.org/api/v1/", "env-token")
+
+        assert result == "env-token"
+
+    def test_per_url_entry_beats_flat_token(self, tmp_path):
+        """A matching per-URL entry is more specific than the top-level fallback."""
+        settings_file = tmp_path / "settings.json"
+        settings_file.write_text(json.dumps({
+            "api_token": "flat-token",
+            "https://isabl.example.org/api/v1/": {"api_token": "scoped-token"},
+        }))
+
+        with patch("isabl_mcp.config.ISABL_SETTINGS_PATH", settings_file):
+            result = _resolve_token("https://isabl.example.org/api/v1/", "")
+
+        assert result == "scoped-token"
+
+    def test_flat_token_must_be_a_string(self, tmp_path):
+        """A non-string top-level api_token is ignored rather than crashing."""
+        settings_file = tmp_path / "settings.json"
+        settings_file.write_text(json.dumps({"api_token": {"nested": "wrong"}}))
+
+        with patch("isabl_mcp.config.ISABL_SETTINGS_PATH", settings_file):
+            result = _resolve_token("https://isabl.example.org/api/v1/", "")
+
+        assert result == ""
+
 
 class TestUrlAndTokenAutoDiscovery:
     def test_auto_discovers_url_and_token(self, tmp_path):

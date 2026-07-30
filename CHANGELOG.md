@@ -21,6 +21,20 @@ Isabl MCP Server provides 11 MCP tools and 8 prompts for the Isabl genomics plat
   — `uvx isabl-mcp`, and therefore the Claude Code plugin, the Cursor/Codex configs, and
   CI's own `uv pip install -e ".[dev]"` — exited on startup.
 
+- Token discovery only read the post-2025 `~/.isabl/settings.json` layout, breaking every
+  login performed before it. `isabl_cli` stored credentials flat — `{"api_token": "..."}` —
+  from 2018 until [papaemmelab/isabl_cli#82][cli-82] (2025-12-19) moved them under an
+  API-URL key (`{"<api_url>": {"api_token": "..."}}`). `_resolve_token()` recognised only
+  the new layout, so anyone whose `settings.json` was written by a pre-December-2025
+  `isabl login` resolved to no token: requests went out with no `Authorization` header and
+  every API-backed tool failed with a bare `401 Unauthorized`. The offline tools
+  (`search_knowledge`, the knowledge tree) kept working throughout, which makes the symptom
+  read as the Isabl instance rejecting a good token rather than as a token never being
+  sent. Both layouts are now accepted, the newer per-URL entry winning when both are
+  present, and startup warns — naming both layouts — when no token resolves at all.
+
+[cli-82]: https://github.com/papaemmelab/isabl_cli/pull/82
+
 ### Added
 
 - `isabl_mcp._compat`, a single import indirection exporting `MCPServer`, `Message`, and
