@@ -9,6 +9,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Isabl MCP Server provides 11 MCP tools and 8 prompts for the Isabl genomics platform. Claude Code skills (slash commands) are bundled via the plugin install.
 
+## [0.2.1] - 2026-07-29
+
+### Fixed
+
+- Server failed to start with `ModuleNotFoundError: No module named 'mcp.server.fastmcp'`.
+  The `mcp>=1.0.0` requirement let fresh installs resolve `mcp` 2.0.0, which renamed
+  `mcp.server.fastmcp.FastMCP` to `mcp.server.mcpserver.MCPServer` and moved the prompt
+  message types with it. Every module in `isabl_mcp` (server, prompts, all four tool
+  modules) imported the old path, so any install resolving without `mcp-server/uv.lock`
+  — `uvx isabl-mcp`, and therefore the Claude Code plugin, the Cursor/Codex configs, and
+  CI's own `uv pip install -e ".[dev]"` — exited on startup.
+
+### Added
+
+- `isabl_mcp._compat`, a single import indirection exporting `MCPServer`, `Message`, and
+  `UserMessage` from whichever `mcp` line is installed. The ergonomic API this package
+  uses — construct with a name, `@tool()`, `@prompt()`, `run()` — is identical across
+  1.x and 2.x, so no call sites changed beyond the imports and type annotations.
+- CI now runs the matrix against both `mcp<2` and `mcp>=2,<3` on Python 3.10 and 3.13,
+  and asserts the server actually constructs, so a future rename cannot pass unnoticed.
+
+### Changed
+
+- `mcp-server` and `knowledge` now require `mcp>=1.0.0,<3.0.0` — both lines are supported,
+  with an upper bound so the next major cannot silently break installs.
+- The plugin's `.mcp.json` runs the server from its own bundled source
+  (`uvx --from ${CLAUDE_PLUGIN_ROOT}/mcp-server isabl-mcp`) instead of fetching
+  `isabl-mcp` from PyPI. The plugin now always runs the code it shipped with, so a
+  plugin install works immediately from git without waiting on a release.
+
+### Notes
+
+- `isabl-mcp` 0.2.0 and earlier remain incompatible with `mcp` 2.x; installing them
+  needs an explicit `uvx --with "mcp<2" isabl-mcp`.
+
 ## [0.2.0] - 2026-04-01
 
 ### Added

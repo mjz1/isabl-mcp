@@ -27,8 +27,7 @@ Environment variables:
 
 import logging
 
-from mcp.server.fastmcp import FastMCP
-
+from isabl_mcp._compat import MCPServer
 from isabl_mcp.config import settings
 from isabl_mcp.clients.isabl_api import IsablAPIClient
 from isabl_mcp.tools.data import register_data_tools
@@ -46,10 +45,10 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-def create_server() -> FastMCP:
+def create_server() -> MCPServer:
     """Create and configure the MCP server."""
-    # Initialize FastMCP server
-    mcp = FastMCP("Isabl MCP Server")
+    # Initialize MCP server
+    mcp = MCPServer("Isabl MCP Server")
 
     # Initialize Isabl API client
     api_client = IsablAPIClient()

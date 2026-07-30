@@ -139,10 +139,10 @@ class TestKnowledgeTools:
     @pytest.fixture
     def mcp_with_knowledge(self, knowledge_data):
         """Create an MCP server with knowledge tools registered."""
-        from mcp.server.fastmcp import FastMCP
+        from isabl_mcp._compat import MCPServer
 
         tree_path, docs_path = knowledge_data
-        mcp = FastMCP("test")
+        mcp = MCPServer("test")
 
         with patch("isabl_mcp.tools.knowledge.DATA_DIR", tree_path.parent):
             idx = register_knowledge_tools(mcp)
@@ -155,9 +155,9 @@ class TestKnowledgeTools:
         assert len(idx.docs) == 3
 
     def test_register_missing_data(self, tmp_path):
-        from mcp.server.fastmcp import FastMCP
+        from isabl_mcp._compat import MCPServer
 
-        mcp = FastMCP("test")
+        mcp = MCPServer("test")
         with patch("isabl_mcp.tools.knowledge.DATA_DIR", tmp_path):
             idx = register_knowledge_tools(mcp)
         assert idx is None

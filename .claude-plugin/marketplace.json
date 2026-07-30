@@ -5,7 +5,7 @@
     {
       "name": "isabl",
       "description": "MCP server providing AI agents access to the Isabl genomics platform with tools for querying experiments, analyses, and pipeline data",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "author": { "name": "Juan E. Arango" },
       "source": "./",
       "category": "development",

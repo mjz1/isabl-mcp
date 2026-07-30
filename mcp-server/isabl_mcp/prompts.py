@@ -8,11 +8,10 @@ from __future__ import annotations
 
 from typing import Optional
 
-from mcp.server.fastmcp import FastMCP
-from mcp.server.fastmcp.prompts.base import Message, UserMessage
+from isabl_mcp._compat import MCPServer, Message, UserMessage
 
 
-def register_prompts(mcp: FastMCP) -> None:
+def register_prompts(mcp: MCPServer) -> None:
     """Register all Isabl prompts with the MCP server."""
 
     @mcp.prompt()

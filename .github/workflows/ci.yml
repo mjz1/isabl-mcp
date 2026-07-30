@@ -12,6 +12,11 @@ jobs:
     strategy:
       matrix:
         python-version: ["3.10", "3.13"]
+        # Both mcp lines are supported via isabl_mcp._compat; test both so a rename
+        # like FastMCP -> MCPServer (mcp 2.0) cannot break installs unnoticed again.
+        mcp-version: ["mcp<2", "mcp>=2,<3"]
+
+    name: test (py${{ matrix.python-version }}, ${{ matrix.mcp-version }})
 
     steps:
       - uses: actions/checkout@v4
@@ -29,6 +34,14 @@ jobs:
         run: |
           uv venv
           uv pip install -e ".[dev]"
+          uv pip install "${{ matrix.mcp-version }}"
+
+      - name: Verify the server starts and lists its tools
+        working-directory: mcp-server
+        run: |
+          source .venv/bin/activate
+          python -c "import importlib.metadata as m; print('mcp', m.version('mcp'))"
+          python -c "from isabl_mcp.server import create_server; s = create_server(); print(s.name)"
 
       - name: Run tests
         working-directory: mcp-server

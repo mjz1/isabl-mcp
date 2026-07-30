@@ -1,6 +1,6 @@
 {
   "name": "isabl",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "MCP server and skills for the Isabl genomics platform",
   "author": { "name": "Juan E. Arango" },
   "repository": "https://github.com/juanesarango/isabl-mcp",

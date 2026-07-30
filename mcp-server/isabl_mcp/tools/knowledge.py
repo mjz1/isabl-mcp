@@ -13,7 +13,7 @@ import logging
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from mcp.server.fastmcp import FastMCP
+from isabl_mcp._compat import MCPServer
 
 logger = logging.getLogger(__name__)
 
@@ -85,7 +85,7 @@ class KnowledgeIndex:
         ]
 
 
-def register_knowledge_tools(mcp: FastMCP) -> Optional[KnowledgeIndex]:
+def register_knowledge_tools(mcp: MCPServer) -> Optional[KnowledgeIndex]:
     """Register knowledge tree tools with the MCP server.
 
     Returns the KnowledgeIndex if data files are found, None otherwise.

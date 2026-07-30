@@ -6,21 +6,24 @@ import json
 import logging
 from pathlib import Path
 
-from mcp.server.fastmcp import FastMCP
+try:  # mcp >= 2.0 renamed FastMCP to MCPServer
+    from mcp.server.mcpserver import MCPServer
+except ImportError:  # mcp 1.x
+    from mcp.server.fastmcp import FastMCP as MCPServer
 
 from isabl_knowledge.models import Document, TreeNode
 
 logger = logging.getLogger(__name__)
 
 
-def create_knowledge_server(tree_path: Path, docs_path: Path) -> FastMCP:
+def create_knowledge_server(tree_path: Path, docs_path: Path) -> MCPServer:
     """Create an MCP server that serves the knowledge tree.
 
     Args:
         tree_path: Path to tree.json file.
         docs_path: Path to documents.json file.
     """
-    mcp = FastMCP("Isabl Knowledge")
+    mcp = MCPServer("Isabl Knowledge")
 
     tree_data = json.loads(tree_path.read_text())
     tree = TreeNode(**tree_data)

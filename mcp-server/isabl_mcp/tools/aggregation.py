@@ -10,12 +10,11 @@ from __future__ import annotations
 from typing import Any, Dict, List
 from pathlib import Path
 
-from mcp.server.fastmcp import FastMCP
-
+from isabl_mcp._compat import MCPServer
 from isabl_mcp.clients.isabl_api import IsablAPIClient
 
 
-def register_aggregation_tools(mcp: FastMCP, client: IsablAPIClient) -> None:
+def register_aggregation_tools(mcp: MCPServer, client: IsablAPIClient) -> None:
     """Register aggregation tools with the MCP server."""
 
     @mcp.tool()

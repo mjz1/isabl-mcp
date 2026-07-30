@@ -61,7 +61,14 @@ uvx isabl-mcp        # run directly, no install needed
 pip install isabl-mcp # or install globally
 ```
 
-Works with any MCP-compatible client (Windsurf, Zed, Claude Desktop, etc.).
+Works with any MCP-compatible client (Windsurf, Zed, Claude Desktop, etc.), on both the
+`mcp` 1.x and 2.x lines.
+
+> [!NOTE]
+> `isabl-mcp` **0.2.0 and earlier** cannot run against `mcp` 2.x — they import
+> `mcp.server.fastmcp`, which 2.0 renamed to `mcp.server.mcpserver`, so the server exits
+> with `ModuleNotFoundError: No module named 'mcp.server.fastmcp'`. Use 0.2.1+, or pin the
+> older line explicitly: `uvx --with "mcp<2" isabl-mcp`.
 
 > [!TIP]
 > You can use the Isabl MCP directly through <img src="https://upstash.gallerycdn.vsassets.io/extensions/upstash/context7-mcp/1.0.1/1754329920224/Microsoft.VisualStudio.Services.Icons.Default" height="16"> **[Context7](https://context7.com/juanesarango/isabl-mcp)**

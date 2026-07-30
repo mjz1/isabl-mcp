@@ -9,12 +9,11 @@ from __future__ import annotations
 
 from typing import Any, Dict
 
-from mcp.server.fastmcp import FastMCP
-
+from isabl_mcp._compat import MCPServer
 from isabl_mcp.clients.isabl_api import IsablAPIClient
 
 
-def register_app_tools(mcp: FastMCP, client: IsablAPIClient) -> None:
+def register_app_tools(mcp: MCPServer, client: IsablAPIClient) -> None:
     """Register application tools with the MCP server."""
 
     @mcp.tool()

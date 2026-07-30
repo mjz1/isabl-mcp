@@ -2,6 +2,6 @@
   "isabl": {
     "type": "stdio",
     "command": "uvx",
-    "args": ["isabl-mcp"]
+    "args": ["--from", "${CLAUDE_PLUGIN_ROOT}/mcp-server", "isabl-mcp"]
   }
 }

@@ -19,7 +19,7 @@ class TestServerCreation:
     def test_server_has_tools_registered(self):
         """Test that the server has tools registered."""
         server = create_server()
-        # Server should be a FastMCP instance
+        # Server should be an MCPServer (FastMCP on the mcp 1.x line) instance
         assert hasattr(server, "name")
         assert server.name == "Isabl MCP Server"
 

@@ -13,12 +13,11 @@ import csv
 from io import StringIO
 from typing import Any, Dict, List, Optional
 
-from mcp.server.fastmcp import FastMCP
-
+from isabl_mcp._compat import MCPServer
 from isabl_mcp.clients.isabl_api import IsablAPIClient
 
 
-def register_data_tools(mcp: FastMCP, client: IsablAPIClient) -> None:
+def register_data_tools(mcp: MCPServer, client: IsablAPIClient) -> None:
     """Register data access tools with the MCP server."""
 
     def _get_nested_value(data: Dict[str, Any], field: str) -> Any:

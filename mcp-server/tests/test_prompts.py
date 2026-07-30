@@ -2,13 +2,13 @@
 
 import pytest
 
-from mcp.server.fastmcp import FastMCP
+from isabl_mcp._compat import MCPServer
 from isabl_mcp.prompts import register_prompts
 
 
 @pytest.fixture
 def mcp_with_prompts():
-    mcp = FastMCP("test")
+    mcp = MCPServer("test")
     register_prompts(mcp)
     return mcp
 
